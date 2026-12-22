@@ -46,7 +46,7 @@ export function JournalForm({ problem, onSubmit }: { problem: JournalProblem; on
   const submit = () => {
     const all = [...rows.debit, ...rows.credit]
     if (all.some((r) => !r.account || !r.amount)) {
-      setNotice('すべての行に、科目と金額を入れてください。使わない行は × で消せます。')
+      setNotice('すべての行に、科目と金額を入れてください。使わない行は消せます。')
       return
     }
     const lines = (side: Side) => rows[side].map((r) => ({ account: r.account, amount: r.amount! }))
@@ -55,41 +55,43 @@ export function JournalForm({ problem, onSubmit }: { problem: JournalProblem; on
 
   return (
     <>
-      {SIDES.map(([side, label]) => (
-        <fieldset key={side}>
-          <legend>{label}</legend>
-          {rows[side].map((row, i) => (
-            <div className="row" key={row.id}>
-              <button
-                className={row.account ? 'pick' : 'pick empty'}
-                onClick={() => setPicking({ side, id: row.id })}
-              >
-                {row.account || '科目を選ぶ'}
-              </button>
-              <input
-                ref={(el) => {
-                  if (el) inputs.current.set(row.id, el)
-                  else inputs.current.delete(row.id)
-                }}
-                inputMode="numeric"
-                autoComplete="off"
-                enterKeyHint="done"
-                placeholder="金額"
-                aria-label={`${label} ${i + 1}行目の金額`}
-                value={row.amount === null ? '' : yen(row.amount)}
-                onChange={(e) => change(side, row.id, { amount: parseAmount(e.target.value) })}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              />
-              {rows[side].length > 1 && (
-                <button className="remove" aria-label={`${label} ${i + 1}行目を消す`} onClick={() => remove(side, row.id)}>×</button>
-              )}
-            </div>
-          ))}
-          {rows[side].length < MAX_ROWS && (
-            <button className="link" onClick={() => add(side)}>＋ {side === 'debit' ? '借方' : '貸方'}に行を追加</button>
-          )}
-        </fieldset>
-      ))}
+      <div className="sides">
+        {SIDES.map(([side, label]) => (
+          <fieldset key={side}>
+            <legend>{label}</legend>
+            {rows[side].map((row, i) => (
+              <div className="row" key={row.id}>
+                <button
+                  className={row.account ? 'pick' : 'pick empty'}
+                  onClick={() => setPicking({ side, id: row.id })}
+                >
+                  {row.account || '科目を選ぶ'}
+                </button>
+                <input
+                  ref={(el) => {
+                    if (el) inputs.current.set(row.id, el)
+                    else inputs.current.delete(row.id)
+                  }}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  placeholder="金額"
+                  aria-label={`${label} ${i + 1}行目の金額`}
+                  value={row.amount === null ? '' : yen(row.amount)}
+                  onChange={(e) => change(side, row.id, { amount: parseAmount(e.target.value) })}
+                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                />
+                {rows[side].length > 1 && (
+                  <button className="remove" aria-label={`${label} ${i + 1}行目を消す`} onClick={() => remove(side, row.id)}>× この行を消す</button>
+                )}
+              </div>
+            ))}
+            {rows[side].length < MAX_ROWS && (
+              <button className="link" aria-label={`${label}に行を追加`} onClick={() => add(side)}>＋ 行を追加</button>
+            )}
+          </fieldset>
+        ))}
+      </div>
       <div className="bar">
         {notice && <p className="notice" role="alert">{notice}</p>}
         <button className="primary" onClick={submit}>解答する</button>

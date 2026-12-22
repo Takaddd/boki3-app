@@ -83,14 +83,17 @@ nav a { text-decoration: none; line-height: 34px; }
 
 /* 問題 */
 .question { font-size: 1.12rem; }
-fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-legend { font-weight: 700; font-size: 0.9rem; padding: 0 0 4px; }
-.row { display: flex; gap: 8px; width: 100%; }
-.pick { flex: 1.2; min-width: 0; text-align: left; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+/* 仕訳の形のまま、左に借方、右に貸方。それぞれ科目の下に金額を置く */
+.sides { display: grid; grid-template-columns: 1fr 1fr; }
+fieldset { border: 0; padding: 0 10px 0 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+fieldset + fieldset { padding: 0 0 0 10px; border-left: 1px solid var(--line); }
+legend { font-weight: 700; font-size: 0.9rem; padding: 0 0 8px; }
+.row { display: flex; flex-direction: column; gap: 6px; }
+.pick { padding: 8px 12px; text-align: left; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .pick.empty { color: var(--muted); font-weight: 400; }
 .row input {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  min-height: 52px;
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -101,7 +104,8 @@ legend { font-weight: 700; font-size: 0.9rem; padding: 0 0 4px; }
   padding: 8px 12px;
 }
 .row input::placeholder { color: var(--muted); }
-.remove { flex: none; width: 44px; padding: 0; border: 0; background: none; font-size: 1.3rem; }
+.remove { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.82rem; }
+fieldset .link { padding: 0; }
 .sheet-back { position: fixed; inset: 0; background: rgb(0 0 0 / 45%); display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
   width: 100%;

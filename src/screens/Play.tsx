@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { findProblem, units } from '../lib/content'
+import { findProblem, problems, units } from '../lib/content'
 import { grade } from '../lib/grade'
 import { recordAnswer } from '../lib/progress'
-import { isFinished } from '../lib/session'
+import { continueToday, isFinished } from '../lib/session'
+import { dayStats } from '../lib/stats'
 import type { GradeResult, JournalAnswer, Problem, SessionKind } from '../lib/types'
 import { replaceWith } from '../lib/useRoute'
 import { ChoiceForm } from './ChoiceForm'
@@ -27,6 +28,7 @@ export function Play({ kind, progress, update, today }: ScreenProps & { kind: Se
     return (
       <main className="with-bar">
         <h1>おつかれさまでした</h1>
+        {kind === 'today' && <p>今日解ける問題はこれで全部です。残りは明日からの復習に出ます。</p>}
         <p className="score">{total}問中 <b>{total - wrong}</b>問正解</p>
         <p>{wrong ? `間違えた${wrong}問は、明日から復習に出ます。` : '全問正解です。'}</p>
         <div className="bar">
@@ -43,8 +45,14 @@ export function Play({ kind, progress, update, today }: ScreenProps & { kind: Se
   const bar = (
     <div className="progress">
       <a className="back" href={`#${home}`} aria-label="中断する">‹</a>
-      <progress value={position + (answered ? 1 : 0)} max={total} aria-label="進み具合" />
-      <span className="small">{position + 1}/{total}</span>
+      {kind === 'today' ? (
+        <span className="small">今日{dayStats(progress, today).solved + (answered ? 0 : 1)}問目</span>
+      ) : (
+        <>
+          <progress value={position + (answered ? 1 : 0)} max={total} aria-label="進み具合" />
+          <span className="small">{position + 1}/{total}</span>
+        </>
+      )}
     </div>
   )
 
@@ -100,13 +108,20 @@ export function Play({ kind, progress, update, today }: ScreenProps & { kind: Se
     window.scrollTo(0, 0)
   }
 
+  const last = position + 1 === total
+  const next = () => {
+    if (kind === 'today') update((p) => continueToday(p, problems, today))
+    setAnswered(null)
+    window.scrollTo(0, 0)
+  }
+
   return (
     <main className="with-bar">
       {bar}
       <p className="muted small">{unit.title}・難易度 {'★'.repeat(problem.difficulty)}{'☆'.repeat(3 - problem.difficulty)}</p>
       <p className="question">{problem.text}</p>
       {answered ? (
-        <Feedback {...answered} onNext={() => { setAnswered(null); window.scrollTo(0, 0) }} last={position + 1 === total} />
+        <Feedback {...answered} onNext={next} onQuit={() => replaceWith(home)} last={last && kind !== 'today'} />
       ) : problem.type === 'journal' ? (
         <JournalForm key={problem.id} problem={problem} onSubmit={submit} />
       ) : (
@@ -116,7 +131,7 @@ export function Play({ kind, progress, update, today }: ScreenProps & { kind: Se
   )
 }
 
-function Feedback({ problem, answer, result, onNext, last }: Answered & { onNext: () => void; last: boolean }) {
+function Feedback({ problem, answer, result, onNext, onQuit, last }: Answered & { onNext: () => void; onQuit: () => void; last: boolean }) {
   return (
     <>
       <section className={result.correct ? 'feedback ok' : 'feedback ng'} role="status">
@@ -141,6 +156,7 @@ function Feedback({ problem, answer, result, onNext, last }: Answered & { onNext
       </section>
       <div className="bar">
         <button className="primary" onClick={onNext} autoFocus>{last ? '結果を見る' : '次の問題へ'}</button>
+        {!last && <button className="link" onClick={onQuit}>ここで終わる</button>}
       </div>
     </>
   )

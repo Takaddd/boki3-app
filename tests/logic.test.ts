@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { grade } from '../src/lib/grade'
 import { addDays, emptyProgress, recordAnswer } from '../src/lib/progress'
-import { dueReviews, pickToday, pickUnit } from '../src/lib/session'
+import { continueToday, dueReviews, isFinished, pickReview, pickToday, pickUnit } from '../src/lib/session'
 import { accountStats, unitStats } from '../src/lib/stats'
 import { parseBackup } from '../src/lib/backup'
 import { parseAmount } from '../src/lib/amount'
@@ -129,10 +129,32 @@ describe('出題', () => {
     expect(dueReviews(p, ps, D)).toEqual([])
     expect(pickToday(p, ps, D)).toEqual(['a', 'b', 'c'])
   })
-  it('単元の練習は未回答が先で、最大5問', () => {
+  it('解き終えるたびに次の問題が続き、同じ日の結果は積み上がる', () => {
+    let p = continueToday(emptyProgress(), ps, D)
+    expect(p.sessions.today).toEqual({ date: D, ids: ['a', 'b', 'c'], results: [] })
+    expect(continueToday(p, ps, D)).toBe(p) // 途中なら変えない
+    for (const id of ['a', 'b', 'c']) p = answer(p, id, true, D)
+    p = continueToday({ ...p, sessions: { today: { ...p.sessions.today!, results: [true, true, true] } } }, ps, D)
+    expect(p.sessions.today).toEqual({ date: D, ids: ['a', 'b', 'c', 'd', 'e', 'f'], results: [true, true, true] })
+  })
+  it('日付が変われば、途中でも選び直す', () => {
+    const p = continueToday(emptyProgress(), ps, D)
+    expect(continueToday(p, ps, '2027-01-11').sessions.today!.date).toBe('2027-01-11')
+  })
+  it('全問が明日以降の復習待ちなら、何も足さずに終わる', () => {
+    let p = emptyProgress()
+    for (const q of ps) p = answer(p, q.id, false, D)
+    expect(isFinished(continueToday(p, ps, D).sessions.today!)).toBe(true)
+  })
+  it('復習だけのときは、期日の来た全問を出す', () => {
+    let p = emptyProgress()
+    for (const q of ps) p = answer(p, q.id, false, '2027-01-01')
+    expect(pickReview(p, ps, D)).toHaveLength(6)
+  })
+  it('単元の練習は未回答が先で、その単元の全問', () => {
     const p = answer(emptyProgress(), 'a', true, D)
     expect(pickUnit(p, ps, 'u1')).toEqual(['b', 'c', 'a'])
-    expect(pickUnit(emptyProgress(), [...ps, ...'ghijk'].map((x) => typeof x === 'string' ? journal(x) : x), 'u1')).toHaveLength(5)
+    expect(pickUnit(emptyProgress(), [...ps, ...'ghijk'].map((x) => typeof x === 'string' ? journal(x) : x), 'u1')).toHaveLength(8)
   })
 })
 

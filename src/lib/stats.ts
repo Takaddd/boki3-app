@@ -12,6 +12,11 @@ export function unitStats(p: Progress, problems: Problem[], unit: string) {
   }
 }
 
+export function dayStats(p: Progress, day: string) {
+  const attempts = p.attempts.filter((a) => a.date === day)
+  return { solved: attempts.length, correct: attempts.filter((a) => a.correct).length }
+}
+
 export function accountStats(p: Progress, problems: Problem[], limit = 5) {
   const byId = new Map(problems.map((q) => [q.id, q]))
   const stats = new Map<string, { account: string; missed: number; seen: number }>()

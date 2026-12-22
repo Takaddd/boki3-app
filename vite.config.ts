@@ -25,7 +25,7 @@ const pwa = VitePWA({
   registerType: 'prompt',
   workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest}'] },
   manifest: {
-    name: '簿記3級 今日の3問',
+    name: '簿記3級 すきま学習',
     short_name: '簿記3級',
     lang: 'ja',
     display: 'standalone',

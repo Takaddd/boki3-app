@@ -1,56 +1,41 @@
 import { useAppUpdate } from '@platform'
 import { problems, units } from '../lib/content'
-import { dueReviews, isFinished, pickReview, pickToday } from '../lib/session'
+import { continueToday, dueReviews, pickReview } from '../lib/session'
 import { go } from '../lib/useRoute'
-import { unitStats } from '../lib/stats'
-import type { SessionKind } from '../lib/types'
+import { dayStats, unitStats } from '../lib/stats'
 import type { ScreenProps } from './shared'
 
 export function Home({ progress, update, today }: ScreenProps) {
   const applyUpdate = useAppUpdate()
-  const saved = progress.sessions.today
-  const session = saved?.date === today ? saved : undefined
-  const finished = session !== undefined && isFinished(session)
+  const { solved: solvedToday, correct } = dayStats(progress, today)
   const due = dueReviews(progress, problems, today).length
   const solved = units.reduce((n, u) => n + unitStats(progress, problems, u.id).solved, 0)
 
-  const start = (kind: SessionKind, ids: string[]) => {
-    update((p) => ({ ...p, sessions: { ...p.sessions, [kind]: { date: today, ids, results: [] } } }))
-    go(`play-${kind}`)
+  const start = () => {
+    update((p) => continueToday(p, problems, today))
+    go('play-today')
   }
-  const startToday = () => {
-    if (session && !finished) go('play-today')
-    else start('today', pickToday(progress, problems, today))
+  const startReview = () => {
+    const ids = pickReview(progress, problems, today)
+    update((p) => ({ ...p, sessions: { ...p.sessions, review: { date: today, ids, results: [] } } }))
+    go('play-review')
   }
 
   return (
     <main className="home">
       <div className="home-top">
         <p className="muted">日商簿記3級</p>
-        <h1>{finished ? '今日の3問、終わりました' : '今日の3問'}</h1>
-        <p>
-          {finished
-            ? `${session.ids.length}問中${session.results.filter(Boolean).length}問正解。おつかれさまでした。`
-            : session
-              ? `あと${session.ids.length - session.results.length}問です。続きから始められます。`
-              : due
-                ? '復習1問と、新しい問題2問です。'
-                : solved < problems.length
-                  ? '新しい問題を3問解きます。'
-                  : '全問を一巡しました。復習の3問です。'}
-        </p>
+        <h1>{solvedToday ? `今日は${solvedToday}問解きました` : '1問から始めましょう'}</h1>
+        <p>{solvedToday ? `${correct}問正解です。` : '好きなだけ解いて、いつでもやめられます。'}</p>
+        {due > 0 && <p>復習が{due}問あります。新しい問題に混ぜて出します。</p>}
       </div>
       <div className="home-actions">
         {applyUpdate && (
           <button className="secondary" onClick={applyUpdate}>新しい版に更新する</button>
         )}
-        <button className="primary big" onClick={startToday}>
-          {finished ? 'もう3問解く' : session ? '続きから始める' : '始める'}
-        </button>
-        {due > 0 && (session || due > 1) && (
-          <button className="secondary" onClick={() => start('review', pickReview(progress, problems, today))}>
-            復習だけ解く(残り{due}問)
-          </button>
+        <button className="primary big" onClick={start}>{solvedToday ? '続きを解く' : '始める'}</button>
+        {due > 0 && (
+          <button className="secondary" onClick={startReview}>復習だけ解く({due}問)</button>
         )}
         <nav>
           <a href="#units">単元一覧</a>

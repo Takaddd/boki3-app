@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-const parse = () => location.hash.replace(/^#\/?/, '').split('/')
+// 例: #lesson-kihon → ['lesson', 'kihon']
+const parse = () => location.hash.slice(1).split('-')
 
 /** 画面の切り替えは URL の # 以降で行う。戻る操作もそのまま使える。 */
 export function useRoute(): string[] {
@@ -16,8 +17,12 @@ export function useRoute(): string[] {
   return route
 }
 
-export const go = (path: string) => {
-  location.hash = `/${path}`
+export const go = (name: string) => {
+  location.hash = name
 }
+
 /** 履歴に残さず移動する(終えた問題へ「戻る」で入らないように)。 */
-export const replaceWith = (path: string) => location.replace(`#/${path}`)
+export const replaceWith = (name: string) => {
+  history.replaceState(null, '', `#${name}`)
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+}

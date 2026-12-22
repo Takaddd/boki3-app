@@ -16,7 +16,7 @@ interface Answered { problem: Problem; answer: Answer; result: GradeResult; posi
 export function Play({ kind, progress, update, today }: ScreenProps & { kind: SessionKind }) {
   const [answered, setAnswered] = useState<Answered | null>(null)
   const session = progress.sessions[kind]
-  const home = kind === 'unit' ? 'units' : ''
+  const home = kind === 'unit' ? 'units' : 'home'
 
   if (!session?.ids.length)
     return <main><Header title="問題がありません" /><p>ホームから始めてください。</p></main>
@@ -31,7 +31,7 @@ export function Play({ kind, progress, update, today }: ScreenProps & { kind: Se
         <p>{wrong ? `間違えた${wrong}問は、明日から復習に出ます。` : '全問正解です。'}</p>
         <div className="bar">
           <button className="primary" onClick={() => replaceWith(home)}>
-            {home ? '単元一覧へ戻る' : 'ホームへ戻る'}
+            {kind === 'unit' ? '単元一覧へ戻る' : 'ホームへ戻る'}
           </button>
         </div>
       </main>
@@ -42,7 +42,7 @@ export function Play({ kind, progress, update, today }: ScreenProps & { kind: Se
   const problem = answered?.problem ?? findProblem(session.ids[position])
   const bar = (
     <div className="progress">
-      <a className="back" href={`#/${home}`} aria-label="中断する">‹</a>
+      <a className="back" href={`#${home}`} aria-label="中断する">‹</a>
       <progress value={position + (answered ? 1 : 0)} max={total} aria-label="進み具合" />
       <span className="small">{position + 1}/{total}</span>
     </div>

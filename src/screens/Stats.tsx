@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
+import { HAS_BACKUP } from '@platform'
 import { parseBackup } from '../lib/backup'
 import { problems, units } from '../lib/content'
 import { accountStats, unitStats } from '../lib/stats'
@@ -75,16 +76,18 @@ export function Stats({ progress, update, today }: ScreenProps) {
           })}
         </ul>
       </section>
-      <section>
-        <h2>記録のバックアップ</h2>
-        <p className="muted small">記録はこの端末の中だけにあります。ときどき書き出しておくと安心です。</p>
-        <button className="secondary" onClick={exportFile}>ファイルに書き出す</button>
-        <label className="secondary">
-          ファイルから読み込む
-          <input type="file" accept=".json,application/json" onChange={importFile} />
-        </label>
-        {message && <p role="status">{message}</p>}
-      </section>
+      {HAS_BACKUP && (
+        <section>
+          <h2>記録のバックアップ</h2>
+          <p className="muted small">記録はこの端末の中だけにあります。ときどき書き出しておくと安心です。</p>
+          <button className="secondary" onClick={exportFile}>ファイルに書き出す</button>
+          <label className="secondary">
+            ファイルから読み込む
+            <input type="file" accept=".json,application/json" onChange={importFile} />
+          </label>
+          {message && <p role="status">{message}</p>}
+        </section>
+      )}
     </main>
   )
 }

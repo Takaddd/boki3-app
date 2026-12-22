@@ -17,18 +17,18 @@ export function App() {
     return (
       <main>
         <h1>学習記録を読み込めませんでした</h1>
-        <p>記録を守るため、アプリを止めています。アプリを閉じて、もう一度開いてください。</p>
+        <p>記録を守るため、アプリを止めています。電波を確かめて、もう一度読み込んでください。</p>
         <button className="primary" onClick={() => location.reload()}>もう一度読み込む</button>
       </main>
     )
-  if (!progress) return null
+  if (!progress) return <main><p className="muted">学習記録を読み込んでいます…</p></main>
 
   const props = { progress, update, today }
   return (
     <>
       {saveFailed && (
         <p className="alert" role="alert">
-          学習記録を保存できませんでした。端末の空き容量を確かめて、もう一度開いてください。
+          学習記録を保存できませんでした。自動でやり直すので、アプリを開いたままにしてください。
         </p>
       )}
       {screen === 'units' ? <Units {...props} />

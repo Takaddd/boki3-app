@@ -9,10 +9,10 @@ export interface ScreenProps {
 
 export const yen = (n: number) => n.toLocaleString('ja-JP')
 
-export function Header({ title, back = '' }: { title: string; back?: string }) {
+export function Header({ title, back = 'home' }: { title: string; back?: string }) {
   return (
     <header>
-      <a className="back" href={`#/${back}`} aria-label="戻る">‹</a>
+      <a className="back" href={`#${back}`} aria-label="戻る">‹</a>
       <h1>{title}</h1>
     </header>
   )

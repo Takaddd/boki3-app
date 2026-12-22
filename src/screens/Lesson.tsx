@@ -50,7 +50,7 @@ export function Lesson({ unitId, progress, update, today }: ScreenProps & { unit
       lessonsRead: markRead(p.lessonsRead, unit.id),
       sessions: { ...p.sessions, unit: { date: today, ids, results: [] } },
     }))
-    go('play/unit')
+    go('play-unit')
   }
   return (
     <main className="with-bar">

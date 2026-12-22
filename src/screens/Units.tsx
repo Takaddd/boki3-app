@@ -11,7 +11,7 @@ export function Units({ progress }: ScreenProps) {
           const s = unitStats(progress, problems, u.id)
           return (
             <li key={u.id}>
-              <a href={`#/lesson/${u.id}`}>
+              <a href={`#lesson-${u.id}`}>
                 <span className="unit-no">{i + 1}</span>
                 <span>
                   <b>{u.title}</b>

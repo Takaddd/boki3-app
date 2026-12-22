@@ -1,7 +1,6 @@
 name: テストして公開
+# ふだんは claude.ai の artifact 版を使うため、公開は手動で行う。
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

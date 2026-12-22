@@ -1,29 +1,19 @@
 /* 色は、紙・墨・深緑(操作と正解)・朱(誤り)の4つだけを使う。 */
 :root {
   color-scheme: light dark;
-  --paper: #f6f5f1;
-  --card: #ffffff;
-  --ink: #1f2624;
-  --muted: #5d6764;
-  --line: #d3d5cf;
-  --green: #1d5c4d;
-  --on-green: #ffffff;
-  --red: #b03a22;
+  --paper: light-dark(#f6f5f1, #16191b);
+  --card: light-dark(#ffffff, #212628);
+  --ink: light-dark(#1f2624, #e9ebe7);
+  --muted: light-dark(#5d6764, #a3ada9);
+  --line: light-dark(#d3d5cf, #3b4244);
+  --green: light-dark(#1d5c4d, #7cc4af);
+  --on-green: light-dark(#ffffff, #10201b);
+  --red: light-dark(#b03a22, #f0917b);
   font: 17px/1.7 -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   -webkit-text-size-adjust: 100%;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #16191b;
-    --card: #212628;
-    --ink: #e9ebe7;
-    --muted: #a3ada9;
-    --line: #3b4244;
-    --green: #7cc4af;
-    --on-green: #10201b;
-    --red: #f0917b;
-  }
-}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--paper); color: var(--ink); }
 main {

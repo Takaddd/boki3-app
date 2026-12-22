@@ -1,4 +1,4 @@
-import { useRegisterSW } from 'virtual:pwa-register/react'
+import { useAppUpdate } from '@platform'
 import { problems, units } from '../lib/content'
 import { dueReviews, isFinished, pickReview, pickToday } from '../lib/session'
 import { go } from '../lib/useRoute'
@@ -7,7 +7,7 @@ import type { SessionKind } from '../lib/types'
 import type { ScreenProps } from './shared'
 
 export function Home({ progress, update, today }: ScreenProps) {
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW()
+  const applyUpdate = useAppUpdate()
   const saved = progress.sessions.today
   const session = saved?.date === today ? saved : undefined
   const finished = session !== undefined && isFinished(session)
@@ -16,10 +16,10 @@ export function Home({ progress, update, today }: ScreenProps) {
 
   const start = (kind: SessionKind, ids: string[]) => {
     update((p) => ({ ...p, sessions: { ...p.sessions, [kind]: { date: today, ids, results: [] } } }))
-    go(`play/${kind}`)
+    go(`play-${kind}`)
   }
   const startToday = () => {
-    if (session && !finished) go('play/today')
+    if (session && !finished) go('play-today')
     else start('today', pickToday(progress, problems, today))
   }
 
@@ -41,8 +41,8 @@ export function Home({ progress, update, today }: ScreenProps) {
         </p>
       </div>
       <div className="home-actions">
-        {needRefresh && (
-          <button className="secondary" onClick={() => updateServiceWorker(true)}>新しい版に更新する</button>
+        {applyUpdate && (
+          <button className="secondary" onClick={applyUpdate}>新しい版に更新する</button>
         )}
         <button className="primary big" onClick={startToday}>
           {finished ? 'もう3問解く' : session ? '続きから始める' : '始める'}
@@ -53,8 +53,8 @@ export function Home({ progress, update, today }: ScreenProps) {
           </button>
         )}
         <nav>
-          <a href="#/units">単元一覧</a>
-          <a href="#/stats">進捗</a>
+          <a href="#units">単元一覧</a>
+          <a href="#stats">進捗</a>
         </nav>
         <p className="muted small">{problems.length}問中{solved}問に回答済み</p>
       </div>
